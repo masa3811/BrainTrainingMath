@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高齢者向け 脳トレ計算アプリ｜たし算・ひき算・かけ算・わり算の虫食い算</title>
+  <meta name="description" content="指先と頭を楽しく使う高齢者向け脳トレ計算アプリです。たし算・ひき算・かけ算・わり算の穴埋め虫食い算に、優しい効果音とカレンダー記録、オフライン対応を備えています。" />
+  <meta property="og:title" content="高齢者向け 脳トレ計算アプリ｜毎日の虫食い算ドリル" />
+  <meta property="og:description" content="たし算・ひき算・かけ算・わり算の虫食い算で毎日楽しく脳トレ。スタンプカレンダーとオフライン対応付き。" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#2563eb" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "高齢者向け 脳トレ計算アプリ",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "ja",
+    "description": "たし算・ひき算・かけ算・わり算の穴埋め虫食い算を楽しめる脳トレWebアプリです。"
+  }
+  </script>
+  <style>
+    :root {
+      --bg-grid-line: rgba(148, 163, 184, 0.24);
+      --bg-page: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border-box: #1e293b;
+      --plus-blue: #3b6fd8;
+      --plus-blue-dark: #2852a8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --active-cell: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image:
+        linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 48px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      padding: 22px 18px 26px;
+    }
+
+    header.app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .sound-btn {
+      flex-shrink: 0;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-btn.is-off {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .stats-bar span strong {
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    /* 筆算エリア */
+    .calc-board {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 8px 12px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 16px;
+    }
+
+    .calc-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .calc-row.result-row {
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+
+    .operator-sign {
+      position: absolute;
+      left: -58px;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--plus-blue);
+      text-shadow: 0 2px 0 var(--plus-blue-dark);
+      user-select: none;
+    }
+
+    .operator-sign.plus-cross::before,
+    .operator-sign.plus-cross::after {
+      content: "";
+      position: absolute;
+      background: var(--plus-blue);
+      border: 2px solid var(--plus-blue-dark);
+      border-radius: 3px;
+    }
+
+    .operator-sign.plus-cross {
+      font-size: 0;
+    }
+
+    .operator-sign.plus-cross::before {
+      width: 34px;
+      height: 12px;
+    }
+
+    .operator-sign.plus-cross::after {
+      width: 12px;
+      height: 34px;
+    }
+
+    .cell-box {
+      position: relative;
+      width: 74px;
+      height: 66px;
+      border: 3px solid var(--border-box);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cell-box.blank {
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .cell-box.blank.active {
+      border-color: var(--primary);
+      background: var(--active-cell);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .cell-box.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #15803d;
+    }
+
+    .cell-box.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #b91c1c;
+    }
+
+    .badge {
+      position: absolute;
+      top: -11px;
+      right: -11px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .cell-box.correct .badge {
+      background: var(--success);
+    }
+
+    .cell-box.wrong .badge {
+      background: var(--danger);
+    }
+
+    .calc-line {
+      width: 268px;
+      height: 4px;
+      background: var(--border-box);
+      border-radius: 2px;
+      margin-left: 44px;
+    }
+
+    /* わり算の横式レイアウト */
+    .division-board {
+      position: relative;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 8px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 16px;
+    }
+
+    .division-board.active {
+      display: flex;
+    }
+
+    .calc-board.hidden {
+      display: none;
+    }
+
+    .div-expression {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .div-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .div-symbol {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--plus-blue);
+      padding: 0 4px;
+      user-select: none;
+    }
+
+    .div-group .cell-box {
+      width: 58px;
+      height: 60px;
+      font-size: 1.85rem;
+    }
+
+    /* 花丸・メダル型「せいかい！」スタンプ */
+    .hanamaru {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 152px;
+      height: 152px;
+      transform: translate(-50%, -50%) rotate(-8deg) scale(0.85);
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 15;
+      filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.18));
+    }
+
+    .hanamaru.show {
+      display: flex;
+      animation: stampPop 0.35s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-16deg) scale(0.6);
+      }
+      100% {
+        opacity: 0.98;
+        transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+      }
+    }
+
+    .hanamaru svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .message-box {
+      min-height: 52px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .message-box.success {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .message-box.warning {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .message-box.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    /* テンキー */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .key-btn {
+      height: 54px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.06s ease, background-color 0.1s ease;
+    }
+
+    .key-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .key-btn.backspace {
+      background: #f1f5f9;
+      font-size: 1.15rem;
+    }
+
+    .key-btn.clear {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+      font-size: 0.98rem;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      height: 56px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e40af;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1e40af;
+    }
+
+    .btn-next {
+      height: 56px;
+      border: none;
+      border-radius: 14px;
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0f766e;
+    }
+
+    .btn-next:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0f766e;
+    }
+
+    .show-answer-wrap {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      text-decoration: underline;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    /* カレンダー記録セクション */
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .cal-nav-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 54px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 3px 2px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+
+    .cal-day.today {
+      border: 2px solid var(--primary);
+      background: #eff6ff;
+    }
+
+    .cal-day.has-stamp {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .stamp-mark {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #16a34a;
+      background: #dcfce7;
+      border-radius: 6px;
+      padding: 1px 4px;
+      line-height: 1.2;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.75;
+      font-size: 0.96rem;
+      color: #334155;
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    .note-small {
+      margin: 10px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .cell-box {
+        width: 64px;
+        height: 58px;
+        font-size: 1.85rem;
+      }
+      .operator-sign {
+        left: -48px;
+      }
+      .calc-line {
+        width: 224px;
+        margin-left: 36px;
+      }
+      .div-group .cell-box {
+        width: 46px;
+        height: 50px;
+        font-size: 1.5rem;
+      }
+      .hanamaru {
+        width: 132px;
+        height: 132px;
+      }
+      .keypad {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .key-btn.clear {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <header class="app-header">
+      <div>
+        <h1>脳トレ虫食い算ドリル</h1>
+        <p class="subtitle">空いている四角に入る数字を1桁ずつ入れてみましょう。</p>
+      </div>
+      <button type="button" id="soundToggleBtn" class="sound-btn" aria-pressed="true">
+        🔊 音：あり
+      </button>
+    </header>
+
+    <nav class="mode-tabs" aria-label="計算の種類">
+      <button type="button" class="mode-tab active" data-mode="add">＋ たし算</button>
+      <button type="button" class="mode-tab" data-mode="sub">− ひき算</button>
+      <button type="button" class="mode-tab" data-mode="mul">× かけ算</button>
+      <button type="button" class="mode-tab" data-mode="div">÷ わり算</button>
+    </nav>
+
+    <div class="stats-bar">
+      <span>本日のクリア：<strong id="todayCount">0</strong> 問</span>
+      <span>連続正解：<strong id="streakCount">0</strong> 問</span>
+    </div>
+
+    <!-- たし算・ひき算・かけ算の筆算ボード -->
+    <section id="verticalBoard" class="calc-board" aria-label="筆算問題">
+      <div id="hanamaruBadge" class="hanamaru" aria-hidden="true">
+        <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="72" fill="rgba(255, 228, 230, 0.96)" stroke="#fda4af" stroke-width="5" />
+          <path
+            d="M80 18 C90 18 96 28 106 28 C116 28 122 19 131 25 C139 31 136 42 142 50 C148 58 158 60 158 70 C158 80 148 86 148 96 C148 106 157 112 151 121 C145 129 134 126 126 132 C118 138 116 148 106 148 C96 148 90 138 80 138 C70 138 64 148 54 148 C44 148 42 138 34 132 C26 126 15 129 9 121 C3 112 12 106 12 96 C12 86 2 80 2 70 C2 60 12 58 18 50 C24 42 21 31 29 25 C38 19 44 28 54 28 C64 28 70 18 80 18 Z"
+            fill="none"
+            stroke="#ef4444"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <circle cx="80" cy="83" r="41" fill="rgba(255, 241, 242, 0.98)" stroke="#ef4444" stroke-width="3.5" />
+          <circle cx="80" cy="83" r="35" fill="none" stroke="#ef4444" stroke-width="2" />
+          <text
+            x="80"
+            y="91"
+            text-anchor="middle"
+            font-size="22"
+            font-weight="900"
+            fill="#dc2626"
+            stroke="#ffffff"
+            stroke-width="3"
+            paint-order="stroke"
+            font-family="BIZ UDPGothic, Hiragino Kaku Gothic ProN, Meiryo, sans-serif"
+          >せいかい！</text>
+        </svg>
+      </div>
+
+      <div class="calc-row" data-row="0">
+        <div class="cell-box" data-idx="0"></div>
+        <div class="cell-box" data-idx="1"></div>
+        <div class="cell-box" data-idx="2"></div>
+      </div>
+
+      <div class="calc-row" data-row="1">
+        <span id="verticalOperator" class="operator-sign plus-cross" aria-hidden="true">＋</span>
+        <div class="cell-box" data-idx="3"></div>
+        <div class="cell-box" data-idx="4"></div>
+        <div class="cell-box" data-idx="5"></div>
+      </div>
+
+      <div class="calc-line" aria-hidden="true"></div>
+
+      <div class="calc-row result-row" data-row="2">
+        <div class="cell-box" data-idx="6"></div>
+        <div class="cell-box" data-idx="7"></div>
+        <div class="cell-box" data-idx="8"></div>
+      </div>
+    </section>
+
+    <!-- わり算の横式ボード -->
+    <section id="divisionBoard" class="division-board" aria-label="わり算問題">
+      <div id="divHanamaruBadge" class="hanamaru" aria-hidden="true">
+        <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="72" fill="rgba(255, 228, 230, 0.96)" stroke="#fda4af" stroke-width="5" />
+          <path
+            d="M80 18 C90 18 96 28 106 28 C116 28 122 19 131 25 C139 31 136 42 142 50 C148 58 158 60 158 70 C158 80 148 86 148 96 C148 106 157 112 151 121 C145 129 134 126 126 132 C118 138 116 148 106 148 C96 148 90 138 80 138 C70 138 64 148 54 148 C44 148 42 138 34 132 C26 126 15 129 9 121 C3 112 12 106 12 96 C12 86 2 80 2 70 C2 60 12 58 18 50 C24 42 21 31 29 25 C38 19 44 28 54 28 C64 28 70 18 80 18 Z"
+            fill="none"
+            stroke="#ef4444"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <circle cx="80" cy="83" r="41" fill="rgba(255, 241, 242, 0.98)" stroke="#ef4444" stroke-width="3.5" />
+          <circle cx="80" cy="83" r="35" fill="none" stroke="#ef4444" stroke-width="2" />
+          <text
+            x="80"
+            y="91"
+            text-anchor="middle"
+            font-size="22"
+            font-weight="900"
+            fill="#dc2626"
+            stroke="#ffffff"
+            stroke-width="3"
+            paint-order="stroke"
+            font-family="BIZ UDPGothic, Hiragino Kaku Gothic ProN, Meiryo, sans-serif"
+          >せいかい！</text>
+        </svg>
+      </div>
+      <div class="div-expression">
+        <div class="div-group">
+          <div class="cell-box" data-idx="0"></div>
+          <div class="cell-box" data-idx="1"></div>
+          <div class="cell-box" data-idx="2"></div>
+        </div>
+        <span class="div-symbol">÷</span>
+        <div class="div-group">
+          <div class="cell-box" data-idx="3"></div>
+        </div>
+        <span class="div-symbol">＝</span>
+        <div class="div-group">
+          <div class="cell-box" data-idx="4"></div>
+          <div class="cell-box" data-idx="5"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="messageBox" class="message-box" role="status" aria-live="polite">
+      空欄の四角をタップして、下のボタンで数字を入力してください。
+    </div>
+
+    <div class="keypad" aria-label="数字入力ボタン">
+      <button type="button" class="key-btn" data-digit="1">1</button>
+      <button type="button" class="key-btn" data-digit="2">2</button>
+      <button type="button" class="key-btn" data-digit="3">3</button>
+      <button type="button" class="key-btn" data-digit="4">4</button>
+      <button type="button" class="key-btn" data-digit="5">5</button>
+      <button type="button" class="key-btn backspace" id="backspaceBtn" aria-label="1文字消す">⌫</button>
+      <button type="button" class="key-btn" data-digit="6">6</button>
+      <button type="button" class="key-btn" data-digit="7">7</button>
+      <button type="button" class="key-btn" data-digit="8">8</button>
+      <button type="button" class="key-btn" data-digit="9">9</button>
+      <button type="button" class="key-btn" data-digit="0">0</button>
+      <button type="button" class="key-btn clear" id="clearBtn">クリア</button>
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" id="checkBtn" class="btn-primary">✓ 答え合わせ</button>
+      <button type="button" id="nextBtn" class="btn-next">次の問題 →</button>
+    </div>
+
+    <div class="show-answer-wrap">
+      <button type="button" id="showAnswerBtn" class="link-btn">どうしても分からないときは「答えを見る」</button>
+    </div>
+
+    <!-- 脳トレスタンプカレンダー -->
+    <section class="section-card" aria-labelledby="calHeading">
+      <h2 id="calHeading" class="section-title">📅 脳トレスタンプカレンダー</h2>
+      <div class="calendar-header">
+        <button type="button" id="prevMonthBtn" class="cal-nav-btn">◀ 前の月</button>
+        <span id="calendarMonthLabel"></span>
+        <button type="button" id="nextMonthBtn" class="cal-nav-btn">次の月 ▶</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <p class="note-small">※1問以上クリアした日に「よくできました」スタンプがつきます。記録はこの端末のブラウザに自動保存されます。</p>
+    </section>
+
+    <!-- 検索対策・遊び方ガイド -->
+    <section class="section-card" aria-labelledby="guideHeading">
+      <h2 id="guideHeading" class="section-title">💡 遊び方と脳トレのポイント</h2>
+      <ul class="guide-list">
+        <li><strong>虫食い算の解き方：</strong>たし算・ひき算・かけ算・わり算のルールを思い出しながら、空いている四角に入る1桁の数字（0〜9）を探します。繰り上がりや繰り下がりに注意すると解きやすくなります。</li>
+        <li><strong>4つの計算モード：</strong>上部のボタンから「たし算」「ひき算」「かけ算」「わり算」を自由に切り替えられます。</li>
+        <li><strong>毎日少しずつ続けるコツ：</strong>1日3〜5問でも毎日続けることが大切です。カレンダーにスタンプを増やすのを目標に、無理のないペースでお楽しみください。</li>
+        <li><strong>スマホでの使い方：</strong>ブラウザの「ホーム画面に追加」を使うと、次回からアイコンをタップするだけで開けます（通信環境がなくても一度開いたページはオフラインで動きます）。</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "mushikui_brain_trainer_v1";
+
+      const state = {
+        mode: "add",
+        answerDigits: [],
+        blankIndices: [],
+        userValues: {},
+        activeIdx: null,
+        streak: 0,
+        dailyLog: {},
+        soundEnabled: true,
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth()
+      };
+
+      // Web Audio API による優しい効果音
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          const now = audioCtx.currentTime;
+          if (type === "tap") {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else if (type === "correct") {
+            [523.25, 659.25, 783.99].forEach(function (freq, i) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now + i * 0.11);
+              gain.gain.setValueAtTime(0.14, now + i * 0.11);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.28);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.11);
+              osc.stop(now + i * 0.11 + 0.28);
+            });
+          } else if (type === "wrong") {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.linearRampToValueAtTime(195, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          }
+        } catch (e) {
+          // 音声再生非対応環境では安全に無視
+        }
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function loadStorage() {
+        try {
+          if (!window.localStorage) return;
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          state.streak = Number(parsed.streak) || 0;
+          state.dailyLog = (parsed.dailyLog && typeof parsed.dailyLog === "object") ? parsed.dailyLog : {};
+          if (typeof parsed.soundEnabled === "boolean") {
+            state.soundEnabled = parsed.soundEnabled;
+          }
+        } catch (e) {
+          // ストレージ利用不可時は初期値のまま継続
+        }
+      }
+
+      function saveStorage() {
+        try {
+          if (!window.localStorage) return;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            streak: state.streak,
+            dailyLog: state.dailyLog,
+            soundEnabled: state.soundEnabled
+          }));
+        } catch (e) {
+          // 安全に無視
+        }
+      }
+
+      function updateStatsUI() {
+        try {
+          const todayKey = getTodayKey();
+          const todayCount = Number(state.dailyLog[todayKey]) || 0;
+          const todayEl = document.getElementById("todayCount");
+          const streakEl = document.getElementById("streakCount");
+          const soundBtn = document.getElementById("soundToggleBtn");
+
+          if (todayEl) todayEl.textContent = String(todayCount);
+          if (streakEl) streakEl.textContent = String(state.streak);
+          if (soundBtn) {
+            soundBtn.textContent = state.soundEnabled ? "🔊 音：あり" : "🔇 音：なし";
+            soundBtn.classList.toggle("is-off", !state.soundEnabled);
+            soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+          }
+        } catch (e) {
+          // 安全に継続
+        }
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function toThreeDigits(num) {
+        return [
+          Math.floor(num / 100),
+          Math.floor((num % 100) / 10),
+          num % 10
+        ];
+      }
+
+      function isValidEquation(mode, digits) {
+        if (!Array.isArray(digits)) return false;
+        if (mode === "mul") {
+          const a = digits[0], b = digits[1], c = digits[2];
+          const d = digits[3];
+          const e = digits[6], f = digits[7], g = digits[8];
+          if (a === 0 || d === 0 || e === 0) return false;
+          const left = (a * 100 + b * 10 + c) * d;
+          const right = e * 100 + f * 10 + g;
+          return left === right && left <= 999;
+        }
+        if (mode === "div") {
+          const a = digits[0], b = digits[1], c = digits[2];
+          const d = digits[3];
+          const e = digits[4], f = digits[5];
+          if (a === 0 || d === 0 || e === 0) return false;
+          const dividend = a * 100 + b * 10 + c;
+          const quotient = e * 10 + f;
+          return dividend === quotient * d && quotient >= 10 && quotient <= 99;
+        }
+        return false;
+      }
+
+      // 全1,000通り検証で一意解（解が厳密に1通りのみ）を確認
+      function countUniqueSolutions(mode, templateDigits, blanks) {
+        let solutions = 0;
+        function dfs(pos, current) {
+          if (solutions > 1) return;
+          if (pos === blanks.length) {
+            if (isValidEquation(mode, current)) {
+              solutions++;
+            }
+            return;
+          }
+          const idx = blanks[pos];
+          for (let d = 0; d <= 9; d++) {
+            current[idx] = d;
+            dfs(pos + 1, current);
+            if (solutions > 1) return;
+          }
+        }
+        dfs(0, templateDigits.slice());
+        return solutions;
+      }
+
+      function hideHanamaru() {
+        const h1 = document.getElementById("hanamaruBadge");
+        const h2 = document.getElementById("divHanamaruBadge");
+        if (h1) h1.classList.remove("show");
+        if (h2) h2.classList.remove("show");
+      }
+
+      function showHanamaru() {
+        hideHanamaru();
+        const target = state.mode === "div"
+          ? document.getElementById("divHanamaruBadge")
+          : document.getElementById("hanamaruBadge");
+        if (target) target.classList.add("show");
+      }
+
+      function generateProblem() {
+        try {
+          state.userValues = {};
+          hideHanamaru();
+          setMessage("空欄の四角をタップして、下のボタンで数字を入力してください。", "");
+
+          if (state.mode === "add") {
+            const a = randInt(100, 799);
+            const b = randInt(100, 999 - a);
+            const sum = a + b;
+            state.answerDigits = [...toThreeDigits(a), ...toThreeDigits(b), ...toThreeDigits(sum)];
+            const col0 = pickRandom([0, 3, 6]);
+            const col1 = pickRandom([1, 4, 7]);
+            const col2 = pickRandom([2, 5, 8]);
+            state.blankIndices = [col0, col1, col2].sort(function (x, y) { return x - y; });
+          } else if (state.mode === "sub") {
+            const res = randInt(100, 799);
+            const subtrahend = randInt(100, 999 - res);
+            const minuend = res + subtrahend;
+            state.answerDigits = [...toThreeDigits(minuend), ...toThreeDigits(subtrahend), ...toThreeDigits(res)];
+            const col0 = pickRandom([0, 3, 6]);
+            const col1 = pickRandom([1, 4, 7]);
+            const col2 = pickRandom([2, 5, 8]);
+            state.blankIndices = [col0, col1, col2].sort(function (x, y) { return x - y; });
+          } else if (state.mode === "mul") {
+            let found = false;
+            for (let attempt = 0; attempt < 250 && !found; attempt++) {
+              const d = randInt(2, 9);
+              const q = randInt(100, Math.floor(999 / d));
+              const prod = q * d;
+              const full = [...toThreeDigits(q), d, 0, 0, ...toThreeDigits(prod)];
+              const candidates = [0, 1, 2, 3, 6, 7, 8];
+              const shuffled = candidates.slice().sort(function () { return Math.random() - 0.5; });
+              const blanks = shuffled.slice(0, 3).sort(function (x, y) { return x - y; });
+              const template = full.map(function (v, i) { return blanks.indexOf(i) !== -1 ? null : v; });
+              if (countUniqueSolutions("mul", template, blanks) === 1) {
+                state.answerDigits = full;
+                state.blankIndices = blanks;
+                found = true;
+              }
+            }
+            if (!found) {
+              state.answerDigits = [1, 2, 4, 3, 0, 0, 3, 7, 2];
+              state.blankIndices = [1, 3, 7];
+            }
+          } else if (state.mode === "div") {
+            let found = false;
+            for (let attempt = 0; attempt < 250 && !found; attempt++) {
+              const d = randInt(2, 9);
+              const q = randInt(12, Math.min(99, Math.floor(999 / d)));
+              const dividend = q * d;
+              if (dividend < 100) continue;
+              const full = [...toThreeDigits(dividend), d, Math.floor(q / 10), q % 10];
+              const candidates = [0, 1, 2, 3, 4, 5];
+              const shuffled = candidates.slice().sort(function () { return Math.random() - 0.5; });
+              const blanks = shuffled.slice(0, 3).sort(function (x, y) { return x - y; });
+              const template = full.map(function (v, i) { return blanks.indexOf(i) !== -1 ? null : v; });
+              if (countUniqueSolutions("div", template, blanks) === 1) {
+                state.answerDigits = full;
+                state.blankIndices = blanks;
+                found = true;
+              }
+            }
+            if (!found) {
+              state.answerDigits = [1, 6, 8, 4, 4, 2];
+              state.blankIndices = [0, 3, 5];
+            }
+          }
+
+          state.activeIdx = state.blankIndices.length > 0 ? state.blankIndices[0] : null;
+          renderBoard(true);
+        } catch (e) {
+          state.mode = "add";
+          state.answerDigits = [1, 2, 3, 4, 5, 6, 5, 7, 9];
+          state.blankIndices = [1, 4, 7];
+          state.userValues = {};
+          state.activeIdx = 1;
+          renderBoard(true);
+        }
+      }
+
+      function getActiveContainer() {
+        return state.mode === "div"
+          ? document.getElementById("divisionBoard")
+          : document.getElementById("verticalBoard");
+      }
+
+      function renderBoard(clearMarks) {
+        try {
+          const shouldClear = clearMarks !== false;
+          const verticalBoard = document.getElementById("verticalBoard");
+          const divisionBoard = document.getElementById("divisionBoard");
+          const opSign = document.getElementById("verticalOperator");
+
+          if (state.mode === "div") {
+            if (verticalBoard) verticalBoard.classList.add("hidden");
+            if (divisionBoard) divisionBoard.classList.add("active");
+          } else {
+            if (verticalBoard) verticalBoard.classList.remove("hidden");
+            if (divisionBoard) divisionBoard.classList.remove("active");
+            if (opSign) {
+              if (state.mode === "add") {
+                opSign.className = "operator-sign plus-cross";
+                opSign.textContent = "＋";
+              } else if (state.mode === "sub") {
+                opSign.className = "operator-sign";
+                opSign.textContent = "−";
+              } else if (state.mode === "mul") {
+                opSign.className = "operator-sign";
+                opSign.textContent = "×";
+              }
+            }
+          }
+
+          const container = getActiveContainer();
+          if (!container) return;
+          const cells = container.querySelectorAll(".cell-box");
+
+          cells.forEach(function (cell) {
+            const idx = Number(cell.dataset.idx);
+            const isBlank = state.blankIndices.indexOf(idx) !== -1;
+
+            if (shouldClear) {
+              cell.classList.remove("correct", "wrong");
+              const oldBadge = cell.querySelector(".badge");
+              if (oldBadge) oldBadge.remove();
+            }
+
+            cell.classList.toggle("blank", isBlank);
+            cell.classList.toggle("active", isBlank && state.activeIdx === idx);
+
+            const existingBadge = cell.querySelector(".badge");
+            if (isBlank) {
+              const val = state.userValues[idx];
+              cell.textContent = val !== undefined ? String(val) : "";
+              if (existingBadge) cell.appendChild(existingBadge);
+            } else {
+              const fixedVal = state.answerDigits[idx];
+              cell.textContent = fixedVal !== undefined ? String(fixedVal) : "";
+            }
+          });
+        } catch (e) {
+          // 描画例外時もアプリ停止を防止
+        }
+      }
+
+      function setMessage(text, type) {
+        try {
+          const box = document.getElementById("messageBox");
+          if (!box) return;
+          box.textContent = text;
+          box.className = "message-box" + (type ? " " + type : "");
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function selectCell(idx) {
+        try {
+          if (state.blankIndices.indexOf(idx) === -1) return;
+          playTone("tap");
+          state.activeIdx = idx;
+          renderBoard(false);
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function inputDigit(digit) {
+        try {
+          if (state.activeIdx === null || state.blankIndices.indexOf(state.activeIdx) === -1) {
+            state.activeIdx = state.blankIndices[0] ?? null;
+          }
+          if (state.activeIdx === null) return;
+          playTone("tap");
+          state.userValues[state.activeIdx] = digit;
+          renderBoard(false);
+
+          const currentPos = state.blankIndices.indexOf(state.activeIdx);
+          if (currentPos !== -1 && currentPos < state.blankIndices.length - 1) {
+            state.activeIdx = state.blankIndices[currentPos + 1];
+            renderBoard(false);
+          }
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function backspaceDigit() {
+        try {
+          if (state.activeIdx === null) return;
+          playTone("tap");
+          if (state.userValues[state.activeIdx] !== undefined) {
+            delete state.userValues[state.activeIdx];
+            renderBoard(false);
+          } else {
+            const currentPos = state.blankIndices.indexOf(state.activeIdx);
+            if (currentPos > 0) {
+              const prevIdx = state.blankIndices[currentPos - 1];
+              delete state.userValues[prevIdx];
+              state.activeIdx = prevIdx;
+              renderBoard(false);
+            }
+          }
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function clearAllBlanks() {
+        try {
+          playTone("tap");
+          state.userValues = {};
+          state.activeIdx = state.blankIndices[0] ?? null;
+          hideHanamaru();
+          renderBoard(true);
+          setMessage("入力をクリアしました。もう一度入れてみましょう。", "");
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function checkAnswers() {
+        try {
+          const unanswered = state.blankIndices.filter(function (idx) {
+            return state.userValues[idx] === undefined;
+          });
+          if (unanswered.length > 0) {
+            playTone("wrong");
+            setMessage("まだ数字が入っていない四角があります。すべて埋めてから「答え合わせ」を押してください。", "warning");
+            state.activeIdx = unanswered[0];
+            renderBoard(false);
+            return;
+          }
+
+          const container = getActiveContainer();
+          if (!container) return;
+          let correctCount = 0;
+
+          state.blankIndices.forEach(function (idx) {
+            const cell = container.querySelector('.cell-box[data-idx="' + idx + '"]');
+            if (!cell) return;
+            cell.classList.remove("correct", "wrong");
+            const oldBadge = cell.querySelector(".badge");
+            if (oldBadge) oldBadge.remove();
+
+            const isCorrect = state.userValues[idx] === state.answerDigits[idx];
+            const badge = document.createElement("span");
+            badge.className = "badge";
+
+            if (isCorrect) {
+              correctCount++;
+              cell.classList.add("correct");
+              badge.textContent = "✓";
+            } else {
+              cell.classList.add("wrong");
+              badge.textContent = "✕";
+            }
+            cell.appendChild(badge);
+          });
+
+          const total = state.blankIndices.length;
+          if (correctCount === total) {
+            playTone("correct");
+            showHanamaru();
+            state.streak += 1;
+            const todayKey = getTodayKey();
+            state.dailyLog[todayKey] = (Number(state.dailyLog[todayKey]) || 0) + 1;
+            saveStorage();
+            updateStatsUI();
+            renderCalendar();
+            setMessage("おめでとうございます！" + total + "つすべて正解です！", "success");
+          } else {
+            playTone("wrong");
+            hideHanamaru();
+            state.streak = 0;
+            saveStorage();
+            updateStatsUI();
+            setMessage("おしい！" + total + "つ中 " + correctCount + "つ 正解です。赤い枠の数字を直してみましょう。", "warning");
+          }
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function showAnswer() {
+        try {
+          playTone("tap");
+          hideHanamaru();
+          state.blankIndices.forEach(function (idx) {
+            state.userValues[idx] = state.answerDigits[idx];
+          });
+          renderBoard(true);
+          state.streak = 0;
+          saveStorage();
+          updateStatsUI();
+          setMessage("答えを表示しました。納得できたら「次の問題 →」へ進みましょう。", "info");
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      function renderCalendar() {
+        try {
+          const year = state.calYear;
+          const month = state.calMonth;
+          const label = document.getElementById("calendarMonthLabel");
+          const grid = document.getElementById("calendarGrid");
+          if (!label || !grid) return;
+
+          label.textContent = year + "年 " + (month + 1) + "月";
+          grid.innerHTML = "";
+
+          const dows = ["日", "月", "火", "水", "木", "金", "土"];
+          dows.forEach(function (d) {
+            const el = document.createElement("div");
+            el.className = "cal-dow";
+            el.textContent = d;
+            grid.appendChild(el);
+          });
+
+          const firstDay = new Date(year, month, 1).getDay();
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const todayKey = getTodayKey();
+
+          for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement("div");
+            grid.appendChild(empty);
+          }
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const mm = String(month + 1).padStart(2, "0");
+            const dd = String(day).padStart(2, "0");
+            const key = year + "-" + mm + "-" + dd;
+            const count = Number(state.dailyLog[key]) || 0;
+
+            const cell = document.createElement("div");
+            cell.className = "cal-day";
+            if (key === todayKey) cell.classList.add("today");
+            if (count > 0) cell.classList.add("has-stamp");
+
+            const numEl = document.createElement("span");
+            numEl.textContent = String(day);
+            cell.appendChild(numEl);
+
+            if (count > 0) {
+              const stamp = document.createElement("span");
+              stamp.className = "stamp-mark";
+              stamp.textContent = "済 " + count;
+              cell.appendChild(stamp);
+            }
+
+            grid.appendChild(cell);
+          }
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      // 単一HTML完結型のオフライン対応（https / localhost 時のみService Workerを登録し file:// では安全にスキップ）
+      function setupOfflineSupport() {
+        try {
+          if (window.location.protocol === "file:") {
+            return;
+          }
+
+          const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#2563eb"/><rect x="34" y="34" width="124" height="124" rx="18" fill="#ffffff"/><text x="96" y="116" font-size="68" font-weight="bold" text-anchor="middle" fill="#2563eb">＋□</text></svg>';
+          const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+          const manifest = {
+            name: "高齢者向け 脳トレ計算アプリ",
+            short_name: "脳トレ計算",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#f8fafc",
+            theme_color: "#2563eb",
+            icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+          document.head.appendChild(manifestLink);
+
+          const isSecureContextLocal =
+            window.location.protocol === "https:" ||
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1";
+
+          if ("serviceWorker" in navigator && isSecureContextLocal) {
+            const swCode = [
+              'const CACHE_NAME = "mushikui-calc-cache-v1";',
+              'self.addEventListener("install", function (e) {',
+              '  e.waitUntil(caches.open(CACHE_NAME).then(function (cache) { return cache.addAll([self.registration.scope]); }));',
+              '  self.skipWaiting();',
+              '});',
+              'self.addEventListener("fetch", function (e) {',
+              '  if (e.request.method !== "GET") return;',
+              '  e.respondWith(',
+              '    caches.match(e.request).then(function (cached) {',
+              '      return cached || fetch(e.request).then(function (res) {',
+              '        var copy = res.clone();',
+              '        caches.open(CACHE_NAME).then(function (cache) { cache.put(e.request, copy); });',
+              '        return res;',
+              '      }).catch(function () { return cached; });',
+              '    })',
+              '  );',
+              '});'
+            ].join("\n");
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+          }
+        } catch (e) {
+          // 安全にスキップ
+        }
+      }
+
+      function bindEvents() {
+        try {
+          document.querySelectorAll(".mode-tab").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              try {
+                playTone("tap");
+                document.querySelectorAll(".mode-tab").forEach(function (b) { b.classList.remove("active"); });
+                btn.classList.add("active");
+                state.mode = btn.dataset.mode || "add";
+                generateProblem();
+              } catch (e) {}
+            });
+          });
+
+          document.querySelectorAll(".cell-box").forEach(function (cell) {
+            cell.addEventListener("click", function () {
+              try {
+                selectCell(Number(cell.dataset.idx));
+              } catch (e) {}
+            });
+          });
+
+          document.querySelectorAll(".key-btn[data-digit]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              try {
+                inputDigit(Number(btn.dataset.digit));
+              } catch (e) {}
+            });
+          });
+
+          const backspaceBtn = document.getElementById("backspaceBtn");
+          if (backspaceBtn) {
+            backspaceBtn.addEventListener("click", function () { backspaceDigit(); });
+          }
+
+          const clearBtn = document.getElementById("clearBtn");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", function () { clearAllBlanks(); });
+          }
+
+          const checkBtn = document.getElementById("checkBtn");
+          if (checkBtn) {
+            checkBtn.addEventListener("click", function () { checkAnswers(); });
+          }
+
+          const nextBtn = document.getElementById("nextBtn");
+          if (nextBtn) {
+            nextBtn.addEventListener("click", function () {
+              try {
+                playTone("tap");
+                generateProblem();
+              } catch (e) {}
+            });
+          }
+
+          const showAnswerBtn = document.getElementById("showAnswerBtn");
+          if (showAnswerBtn) {
+            showAnswerBtn.addEventListener("click", function () { showAnswer(); });
+          }
+
+          const soundToggleBtn = document.getElementById("soundToggleBtn");
+          if (soundToggleBtn) {
+            soundToggleBtn.addEventListener("click", function () {
+              try {
+                state.soundEnabled = !state.soundEnabled;
+                saveStorage();
+                updateStatsUI();
+                if (state.soundEnabled) playTone("tap");
+              } catch (e) {}
+            });
+          }
+
+          const prevMonthBtn = document.getElementById("prevMonthBtn");
+          if (prevMonthBtn) {
+            prevMonthBtn.addEventListener("click", function () {
+              try {
+                playTone("tap");
+                state.calMonth -= 1;
+                if (state.calMonth < 0) {
+                  state.calMonth = 11;
+                  state.calYear -= 1;
+                }
+                renderCalendar();
+              } catch (e) {}
+            });
+          }
+
+          const nextMonthBtn = document.getElementById("nextMonthBtn");
+          if (nextMonthBtn) {
+            nextMonthBtn.addEventListener("click", function () {
+              try {
+                playTone("tap");
+                state.calMonth += 1;
+                if (state.calMonth > 11) {
+                  state.calMonth = 0;
+                  state.calYear += 1;
+                }
+                renderCalendar();
+              } catch (e) {}
+            });
+          }
+
+          document.addEventListener("keydown", function (e) {
+            try {
+              if (e.key >= "0" && e.key <= "9") {
+                inputDigit(Number(e.key));
+              } else if (e.key === "Backspace") {
+                e.preventDefault();
+                backspaceDigit();
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                checkAnswers();
+              }
+            } catch (err) {}
+          });
+        } catch (e) {
+          // バインド例外時も継続
+        }
+      }
+
+      function initApp() {
+        loadStorage();
+        bindEvents();
+        updateStatsUI();
+        renderCalendar();
+        setupOfflineSupport();
+        generateProblem();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
